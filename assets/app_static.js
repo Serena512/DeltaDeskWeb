@@ -596,6 +596,65 @@ function renderPmPortfolioStress(companies) {
 // =========================================================================
 // VIEW 2: SECTORS & NEWS (100% Live Browser JSONP!)
 // =========================================================================
+const SECTOR_BASKETS = [
+  { name: "光通信与算力", key: "optical_ai", codes: ["sz300308", "sz300502", "sz300394", "sz002281", "sz000988", "sh603083", "sh601138", "sh603019"] },
+  { name: "半导体与芯片", key: "semiconductor", codes: ["sh688981", "sz002371", "sh688041", "sh688256", "sh603501", "sh688012", "sz002049", "sh688008"] },
+  { name: "新能源电池", key: "battery_ev", codes: ["sz300750", "sz002594", "sz300014", "sz002074", "sz300274", "sz002709", "sz300450", "sh603799"] },
+  { name: "消费电子", key: "semiconductor", codes: ["sz002475", "sz002241", "sz300433", "sz002938", "sz002600", "sz000050", "sz300136", "sz002273"] },
+  { name: "券商与金融科技", key: "general_ashare", codes: ["sz300059", "sh600030", "sz300033", "sh601211", "sh601688", "sh601995", "sh600570", "sh601066"] },
+  { name: "白酒与消费", key: "consumer", codes: ["sh600519", "sz000858", "sz000568", "sh600809", "sz002304", "sh600887", "sh603288", "sh603369"] },
+  { name: "医药与医疗器械", key: "healthcare", codes: ["sz300760", "sh600276", "sh603259", "sh688271", "sz300015", "sh600436", "sz000538", "sh600196"] },
+  { name: "AI 软件与应用", key: "general_ashare", codes: ["sh688111", "sz002230", "sz300496", "sh600588", "sz300454", "sz002410", "sz300624", "sz300229"] },
+  { name: "电力与公用事业", key: "general_ashare", codes: ["sh600900", "sh601985", "sh600011", "sh600025", "sh600795", "sh600886", "sz003816", "sh600674"] },
+  { name: "银行", key: "general_ashare", codes: ["sh600036", "sh601398", "sh601939", "sh601288", "sh601166", "sz002142", "sh600919", "sh601328"] },
+  { name: "汽车与机器人", key: "general_ashare", codes: ["sh601127", "sh600104", "sz000625", "sh601633", "sz002050", "sh601689", "sz300124", "sh688017"] },
+  { name: "有色与贵金属", key: "general_ashare", codes: ["sh601899", "sh600547", "sh603993", "sh601600", "sz002460", "sh600489", "sz000807", "sh600362"] },
+];
+
+function qqCodeToAsh(qq) {
+  const num = qq.slice(2);
+  if (qq.startsWith("sh")) return `${num}.SH`;
+  if (qq.startsWith("bj")) return `${num}.BJ`;
+  return `${num}.SZ`;
+}
+
+async function computeLiveBasketSectors() {
+  const allCodes = [...new Set(SECTOR_BASKETS.flatMap(b => b.codes))];
+  // Fetch in two chunks (~48 tickers each) so URL stays compact & ultra-fast
+  const mid = Math.ceil(allCodes.length / 2);
+  const [q1, q2] = await Promise.all([
+    fetchTencentQuotes(allCodes.slice(0, mid)),
+    fetchTencentQuotes(allCodes.slice(mid)),
+  ]);
+  const qMap = { ...q1, ...q2 };
+  const secs = [];
+  for (const b of SECTOR_BASKETS) {
+    const members = b.codes.map(c => ({ qq: c, ...qMap[c] })).filter(x => x.close_price != null && x.change_pct != null);
+    if (!members.length) continue;
+    members.sort((a, z) => z.change_pct - a.change_pct);
+    const top = members[0]; // True #1 highest-gaining stock in this sector!
+    const avgChg = members.reduce((acc, m) => acc + m.change_pct, 0) / members.length;
+    const sumAmt = members.reduce((acc, m) => acc + (m.amount_yi || 0), 0);
+    const upCnt = members.filter(m => m.change_pct > 0).length;
+    const dnCnt = members.filter(m => m.change_pct < 0).length;
+    secs.push({
+      code: b.key,
+      name: b.name,
+      change_pct: Number(avgChg.toFixed(2)),
+      turnover_yi: Number(sumAmt.toFixed(1)),
+      net_inflow_yi: null,
+      up_count: upCnt,
+      down_count: dnCnt,
+      leader_name: top.name,
+      leader_ticker: qqCodeToAsh(top.qq),
+      leader_chg_pct: top.change_pct,
+      sector_key: b.key,
+    });
+  }
+  secs.sort((a, z) => z.change_pct - a.change_pct);
+  return secs;
+}
+
 async function loadSectorsLive() {
   $("sector-mode-badge").textContent = "拉取实时行情...";
   const payload = state.sectorsPayload;
@@ -603,7 +662,7 @@ async function loadSectorsLive() {
     const idxCodes = ["sh000001", "sz399001", "sz399006", "sh000300", "sh000688"];
     const [qqIdxRes, brdRes] = await Promise.allSettled([
       fetchTencentQuotes(idxCodes),
-      fetchJsonp("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=16&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f12,f14,f3,f6,f62,f104,f105,f128,f140,f136"),
+      fetchJsonp("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=16&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f12,f14,f3,f6,f62,f104,f105,f128,f140,f136", "cb", 3500),
     ]);
     if (qqIdxRes.status === "fulfilled" && qqIdxRes.value) {
       const idxList = idxCodes.map(c => qqIdxRes.value[c]).filter(Boolean).map(q => ({
@@ -630,7 +689,7 @@ async function loadSectorsLive() {
       });
       payload.sectors = secs;
       payload.mode = "live";
-      payload.sector_source = "东方财富实时板块";
+      payload.sector_source = "东方财富全市场实时板块";
       payload.updated_at = new Date().toISOString().slice(0, 19) + "Z";
       payload.summary = {
         tracked_sectors: secs.length,
@@ -639,25 +698,21 @@ async function loadSectorsLive() {
         total_turnover_yi: Number(secs.reduce((a, s) => a + (s.turnover_yi || 0), 0).toFixed(0)),
         top_sector_name: secs[0]?.name || "—", top_sector_chg: secs[0]?.change_pct ?? 0,
       };
-    } else if (payload.sectors?.length) {
-      // Refresh sector leader quotes live via Tencent Finance CORS!
-      const leaderMap = {};
-      const qCodes = [];
-      for (const sec of payload.sectors) {
-        if (sec.leader_ticker) {
-          const qc = tickerToQqCode(sec.leader_ticker);
-          leaderMap[qc] = sec;
-          qCodes.push(qc);
-        }
-      }
-      if (qCodes.length) {
-        try {
-          const lq = await fetchTencentQuotes(qCodes);
-          for (const [qc, sec] of Object.entries(leaderMap)) {
-            if (lq[qc]?.change_pct != null) sec.leader_chg_pct = lq[qc].change_pct;
-          }
-          payload.sector_source = "腾讯财经实时行情 + 行业龙头映射";
-        } catch (_) {}
+    } else {
+      // Dynamically compute live sector avg change & true #1 top-gaining leader across 96 real constituents!
+      const liveSecs = await computeLiveBasketSectors();
+      if (liveSecs.length) {
+        payload.sectors = liveSecs;
+        payload.mode = "live";
+        payload.sector_source = "腾讯财经实时成分股（每板块动态选涨幅第一）";
+        payload.updated_at = new Date().toISOString().slice(0, 19) + "Z";
+        payload.summary = {
+          tracked_sectors: liveSecs.length,
+          advancing_sectors: liveSecs.filter(s => s.change_pct > 0).length,
+          declining_sectors: liveSecs.filter(s => s.change_pct < 0).length,
+          total_turnover_yi: Number(liveSecs.reduce((a, s) => a + (s.turnover_yi || 0), 0).toFixed(0)),
+          top_sector_name: liveSecs[0]?.name || "—", top_sector_chg: liveSecs[0]?.change_pct ?? 0,
+        };
       }
     }
   } catch (_) {}
