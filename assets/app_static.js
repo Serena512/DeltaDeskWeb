@@ -145,30 +145,78 @@ function computeClientTechnicals(rawKlines) {
   return { available: true, ma5, ma20, ma60, rsi14, ret_20d_pct: ret20, ret_60d_pct: ret60, high_52w: high52, low_52w: low52, drawdown_from_high_pct: dd, trend_regime: trend, recent_klines: recent };
 }
 
+function tickerToQqCode(ticker) {
+  const code = String(ticker || "").split(".")[0].trim();
+  if (code.startsWith("6") || code.startsWith("9")) return `sh${code}`;
+  if (code.startsWith("8") || code.startsWith("4") || code.startsWith("92")) return `bj${code}`;
+  return `sz${code}`;
+}
+
+async function fetchTencentQuotes(qqCodes) {
+  const res = await fetch(`https://qt.gtimg.cn/q=${qqCodes.join(",")}`);
+  if (!res.ok) throw new Error(`Tencent quote HTTP ${res.status}`);
+  const buf = await res.arrayBuffer();
+  let text = "";
+  try { text = new TextDecoder("gbk").decode(buf); } catch (_) { text = new TextDecoder("utf-8").decode(buf); }
+  const out = {};
+  for (const line of text.split(";")) {
+    const m = line.match(/v_([a-z0-9]+)="([^"]*)"/i);
+    if (!m || !m[2]) continue;
+    const p = m[2].split("~");
+    if (p.length < 35) continue;
+    const num = (idx) => { const v = Number(p[idx]); return Number.isFinite(v) && p[idx] !== "" ? v : null; };
+    out[m[1].toLowerCase()] = {
+      name: p[1] || m[1],
+      code: p[2] || m[1].slice(2),
+      close_price: num(3),
+      change_pct: num(32),
+      amount_yi: num(37) != null ? Number((num(37) / 10000).toFixed(2)) : null,
+      turnover_rate_pct: num(38),
+      pe_ttm_spot: num(39),
+      float_cap_yi: num(44),
+      market_cap_yi: num(45),
+      pb_spot: num(46),
+      volume_ratio: num(49),
+      shares_diluted: num(73) != null ? Number((num(73) / 1e8).toFixed(4)) : null,
+    };
+  }
+  return out;
+}
+
+async function fetchTencentKlines(qqCode) {
+  const res = await fetch(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${qqCode},day,,,250,qfq`);
+  if (!res.ok) throw new Error(`Tencent kline HTTP ${res.status}`);
+  const js = await res.json();
+  const node = js?.data?.[qqCode] || {};
+  const arr = node.qfqday || node.day || [];
+  // Convert Tencent [date, open, close, high, low, vol] into standard "date,open,close,high,low,vol"
+  return arr.map(r => `${r[0]},${r[1]},${r[2]},${r[3]},${r[4]},${r[5] || 0}`);
+}
+
 async function fetchBrowserCompanyMarket(ticker) {
-  const { code, secid } = tickerToSecid(ticker);
+  const { code } = tickerToSecid(ticker);
+  const qqCode = tickerToQqCode(ticker);
   const out = { ticker, retrieved_at: new Date().toISOString().slice(0, 19) + "Z", quote: {}, technicals: { available: false, recent_klines: [] }, latest_interim: null, announcements: [] };
   const [qRes, kRes, aRes, fRes] = await Promise.allSettled([
-    fetchJsonp(`https://push2.eastmoney.com/api/qt/stock/get?secid=${secid}&fields=f43,f48,f50,f57,f58,f84,f116,f117,f127,f162,f167,f168,f170`),
-    fetchJsonp(`https://push2his.eastmoney.com/api/qt/stock/kline/get?secid=${secid}&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&end=20500101&lmt=250`),
+    fetchTencentQuotes([qqCode]),
+    fetchTencentKlines(qqCode),
     fetchJsonp(`https://np-anotice-stock.eastmoney.com/api/security/ann?sr=-1&page_size=10&page_index=1&ann_type=A&stock_list=${code}`),
     fetchJsonp(`https://datacenter-web.eastmoney.com/api/data/v1/get?reportName=RPT_LICO_FN_CPD&columns=REPORTDATE,TOTAL_OPERATE_INCOME,PARENT_NETPROFIT,XSMLL,WEIGHTAVG_ROE,BASIC_EPS,BPS,MGJYXJJE,YSTZ,SJLTZ,NOTICE_DATE&filter=(SECURITY_CODE%3D%22${code}%22)&pageSize=12&sortColumns=REPORTDATE&sortTypes=-1`, "callback"),
   ]);
-  if (qRes.status === "fulfilled" && qRes.value?.data) {
-    const d = qRes.value.data;
-    const div = (v, k) => (typeof v === "number" && Number.isFinite(v) ? Number((v / k).toFixed(2)) : null);
-    out.company_name = d.f58 || ticker;
-    out.shares_diluted = typeof d.f84 === "number" ? Number((d.f84 / 1e8).toFixed(4)) : null;
+  if (qRes.status === "fulfilled" && qRes.value?.[qqCode]) {
+    const q = qRes.value[qqCode];
+    out.company_name = q.name || ticker;
+    out.shares_diluted = q.shares_diluted;
     out.quote = {
-      close_price: div(d.f43, 100), change_pct: div(d.f170, 100),
-      market_cap_yi: div(d.f116, 1e8), float_cap_yi: div(d.f117, 1e8),
-      pe_ttm_spot: div(d.f162, 100), pb_spot: div(d.f167, 100),
-      turnover_rate_pct: div(d.f168, 100), volume_ratio: div(d.f50, 100),
-      amount_yi: div(d.f48, 1e8), industry_name: d.f127 || "",
+      close_price: q.close_price, change_pct: q.change_pct,
+      market_cap_yi: q.market_cap_yi, float_cap_yi: q.float_cap_yi,
+      pe_ttm_spot: q.pe_ttm_spot, pb_spot: q.pb_spot,
+      turnover_rate_pct: q.turnover_rate_pct, volume_ratio: q.volume_ratio,
+      amount_yi: q.amount_yi, industry_name: "",
     };
   }
-  if (kRes.status === "fulfilled" && kRes.value?.data?.klines?.length) {
-    out.technicals = computeClientTechnicals(kRes.value.data.klines);
+  if (kRes.status === "fulfilled" && kRes.value?.length) {
+    out.technicals = computeClientTechnicals(kRes.value);
   }
   if (aRes.status === "fulfilled" && aRes.value?.data?.list?.length) {
     out.announcements = aRes.value.data.list.slice(0, 10).map(item => ({
@@ -491,12 +539,20 @@ async function loadSectorsLive() {
   $("sector-mode-badge").textContent = "拉取实时行情...";
   const payload = state.sectorsPayload;
   try {
-    const [idxRes, brdRes] = await Promise.allSettled([
-      fetchJsonp("https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f12,f14,f2,f3,f6&secids=1.000001,0.399001,0.399006,1.000300,1.000688"),
+    const idxCodes = ["sh000001", "sz399001", "sz399006", "sh000300", "sh000688"];
+    const [qqIdxRes, brdRes] = await Promise.allSettled([
+      fetchTencentQuotes(idxCodes),
       fetchJsonp("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=16&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f12,f14,f3,f6,f62,f104,f105,f128,f140,f136"),
     ]);
-    if (idxRes.status === "fulfilled" && idxRes.value?.data?.diff?.length) {
-      payload.indices = idxRes.value.data.diff.map(d => ({ code: d.f12, name: d.f14, price: Number(d.f2), change_pct: Number(d.f3), amount_yi: d.f6 != null ? Number((d.f6 / 1e8).toFixed(0)) : null }));
+    if (qqIdxRes.status === "fulfilled" && qqIdxRes.value) {
+      const idxList = idxCodes.map(c => qqIdxRes.value[c]).filter(Boolean).map(q => ({
+        code: q.code, name: q.name, price: q.close_price, change_pct: q.change_pct, amount_yi: q.amount_yi,
+      }));
+      if (idxList.length) {
+        payload.indices = idxList;
+        payload.mode = "live";
+        payload.updated_at = new Date().toISOString().slice(0, 19) + "Z";
+      }
     }
     if (brdRes.status === "fulfilled" && brdRes.value?.data?.diff?.length) {
       const secs = brdRes.value.data.diff.map(d => {
@@ -522,6 +578,26 @@ async function loadSectorsLive() {
         total_turnover_yi: Number(secs.reduce((a, s) => a + (s.turnover_yi || 0), 0).toFixed(0)),
         top_sector_name: secs[0]?.name || "—", top_sector_chg: secs[0]?.change_pct ?? 0,
       };
+    } else if (payload.sectors?.length) {
+      // Refresh sector leader quotes live via Tencent Finance CORS!
+      const leaderMap = {};
+      const qCodes = [];
+      for (const sec of payload.sectors) {
+        if (sec.leader_ticker) {
+          const qc = tickerToQqCode(sec.leader_ticker);
+          leaderMap[qc] = sec;
+          qCodes.push(qc);
+        }
+      }
+      if (qCodes.length) {
+        try {
+          const lq = await fetchTencentQuotes(qCodes);
+          for (const [qc, sec] of Object.entries(leaderMap)) {
+            if (lq[qc]?.change_pct != null) sec.leader_chg_pct = lq[qc].change_pct;
+          }
+          payload.sector_source = "腾讯财经实时行情 + 行业龙头映射";
+        } catch (_) {}
+      }
     }
   } catch (_) {}
   renderSectors();
