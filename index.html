@@ -88,10 +88,10 @@
       </div>
 
       <nav class="side-nav">
-        <button class="nav-item active" data-view="overview" id="nav-overview-btn">📊 覆盖池</button>
-        <button class="nav-item" data-view="sectors">🔥 板块与快讯</button>
-        <button class="nav-item" data-view="company">🏢 个股研报</button>
-        <button class="nav-item" data-view="governance" id="nav-gov-btn">⚙️ 质控与复盘</button>
+        <button class="nav-item active" data-view="overview" id="nav-overview-btn">📊 研究覆盖池</button>
+        <button class="nav-item" data-view="company" id="nav-company-btn">🛠️ 个股深度建模台</button>
+        <button class="nav-item" data-view="sectors" id="nav-sectors-btn">🔥 行业板块与快讯</button>
+        <button class="nav-item" data-view="governance" id="nav-gov-btn">⚙️ 质控与任务恢复</button>
       </nav>
 
       <div class="sidebar-release">
@@ -130,6 +130,21 @@
         <div id="role-overview-banner"></div>
         <div class="kpi-grid" id="overview-kpis"></div>
 
+        <div class="card pm-only" id="pm-portfolio-card">
+          <div class="card-head">
+            <h2>模拟组合配置与组合压力测试</h2>
+            <span class="muted">一键切换宏观/盈利冲击情景，实时评估整个组合估值安全边际</span>
+          </div>
+          <div class="stress-bar" id="pm-stress-bar">
+            <button type="button" class="stress-btn active" data-stress="base">基准情景 (Base)</button>
+            <button type="button" class="stress-btn" data-stress="hawkish">利率上行 (WACC +100bps / g -50bps)</button>
+            <button type="button" class="stress-btn" data-stress="bear">盈利下修 (营收增速 -10pct / WACC +100bps)</button>
+            <button type="button" class="stress-btn" data-stress="bull">景气超预期 (营收增速 +8pct / WACC -75bps)</button>
+          </div>
+          <div class="pm-stress-summary" id="pm-stress-summary"></div>
+          <div class="table-wrap" id="pm-portfolio-table-wrap"></div>
+        </div>
+
         <div class="card pm-only" id="pm-approval-queue-card">
           <div class="card-head">
             <h2>待签发研报队列</h2>
@@ -138,10 +153,10 @@
           <div id="pm-approval-queue" class="pm-queue-list"></div>
         </div>
 
-        <div class="card">
+        <div class="card analyst-only">
           <div class="card-head">
             <h2 id="overview-table-title">已跟踪标的</h2>
-            <span class="muted">点击任意行进入个股研报</span>
+            <span class="muted">点击任意行进入个股深度建模台</span>
           </div>
           <div class="table-wrap" id="overview-table-wrap"></div>
         </div>
@@ -196,6 +211,9 @@
 
         <div id="comp-rating-hero" class="rating-hero"></div>
 
+        <div id="pm-ic-decision-bar" class="ic-decision-bar pm-only"></div>
+        <div id="pm-ic-brief-grid" class="ic-brief-grid pm-only"></div>
+
         <div class="card compact-card" id="comp-downloads-card">
           <div class="card-head" style="margin-bottom:8px;">
             <h3>研报与模型导出</h3>
@@ -248,7 +266,7 @@
           <div class="thesis-3col" id="comp-thesis-3col"></div>
         </div>
 
-        <div class="card">
+        <div class="card" id="comp-dcf-card">
           <div class="card-head">
             <h2>DCF 估值试算（5 年 FCFF · 实时联动）</h2>
             <div class="dcf-hero-box">

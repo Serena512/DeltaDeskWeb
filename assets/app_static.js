@@ -15,6 +15,9 @@ const state = {
   selectedRunId: null,
   govSubTab: "audit",
   loaded: false,
+  pmStressScenario: "base",
+  pmWeights: {},
+  pmShowAnalystDetail: false,
 };
 
 function toast(msg, isError = false) {
@@ -315,6 +318,7 @@ function runClientDcf(cleaned, overrides = {}) {
 function applyRoleUI() {
   const isPM = state.role === "pm";
   $("root-body").className = "app-body";
+  $("root-body").dataset.role = state.role;
   $("login-screen").hidden = true;
   $("app-shell").hidden = false;
 
@@ -325,11 +329,13 @@ function applyRoleUI() {
   $("su-role-pill").textContent = isPM ? "PM 基金经理视角" : "ANALYST 研究员视角";
   $("su-role-pill").className = isPM ? "role-pill-pm" : "role-pill-analyst";
   $("btn-switch-role").textContent = isPM ? "切研究员" : "切基金经理";
-  $("nav-overview-btn").textContent = isPM ? "💼 组合与审批台" : "📊 覆盖池";
-  $("nav-gov-btn").textContent = isPM ? "✅ 规则决策与复盘" : "⚙️ 质控与复盘";
-  $("overview-heading").textContent = isPM ? "组合覆盖与审批签发台" : "研究员覆盖池";
-  $("overview-table-title").textContent = isPM ? "组合跟踪标的与估值总览" : "已跟踪标的";
+  $("nav-overview-btn").textContent = isPM ? "💼 组合配置与压力测试" : "📊 研究覆盖池";
+  $("nav-company-btn").textContent = isPM ? "📋 投委会研报审阅" : "🛠️ 个股深度建模台";
+  $("nav-sectors-btn").textContent = isPM ? "🔥 板块轮动与资金" : "🔥 行业板块与快讯";
+  $("nav-gov-btn").textContent = isPM ? "✅ 规则决策与复盘" : "⚙️ 质控与任务恢复";
+  $("overview-heading").textContent = isPM ? "基金经理组合配置与压力测试" : "研究员覆盖池与建档台";
   state.govSubTab = isPM ? "evo" : "audit";
+  state.pmShowAnalystDetail = false;
 }
 
 async function enterWithRole(role) {
@@ -488,13 +494,14 @@ function renderOverview() {
   `;
 
   if (state.role === "pm") {
+    renderPmPortfolioStress(data.companies);
     const pendingList = data.companies.filter(c => c.run_status === "AWAITING_HUMAN_APPROVAL");
     $("pm-approval-queue").innerHTML = pendingList.length ? pendingList.map(c => `
       <div class="pm-queue-item">
         <div><strong>${c.company_name} (${c.ticker})</strong> ${badge(c.latest_version, "blue")} ${badge(statusLabel(c.stance), statusKind(c.stance))} <span class="muted" style="margin-left:6px;">目标价 ¥${fmtNum(c.dcf_implied_price)}</span></div>
         <div class="header-actions">
-          <button class="btn btn-outline btn-xs btn-pm-open" data-tk="${c.ticker}">审阅研报</button>
-          <button class="btn btn-primary btn-xs btn-pm-approve" data-tk="${c.ticker}">一键批准发布</button>
+          <button class="btn btn-outline btn-xs btn-pm-open" data-tk="${c.ticker}">投委会审阅</button>
+          <button class="btn btn-primary btn-xs btn-pm-approve" data-tk="${c.ticker}">批准发布</button>
         </div>
       </div>
     `).join("") : `<p class="muted">当前所有研报均已签发，无待审批项。</p>`;
@@ -520,7 +527,7 @@ function renderOverview() {
             <td>${c.upside_pct !== null ? badge(fmtPct(c.upside_pct), c.upside_pct >= 0 ? "teal" : "red") : "N/A"}</td>
             <td>${badge(statusLabel(c.stance), statusKind(c.stance))}</td>
             <td>${badge(statusLabel(c.run_status), statusKind(c.run_status))}</td>
-            <td><button class="btn btn-outline btn-xs">打开</button></td>
+            <td><button class="btn btn-outline btn-xs">进入建模</button></td>
           </tr>
         `).join("")}
       </tbody>
@@ -530,6 +537,60 @@ function renderOverview() {
     state.activeTicker = tr.dataset.openTicker; state.activeVersion = null; switchView("company");
   }));
   $("comp-ticker-select").innerHTML = data.companies.map(c => `<option value="${c.ticker}" ${c.ticker === state.activeTicker ? "selected" : ""}>${c.ticker} · ${c.company_name}</option>`).join("");
+}
+
+const PM_STRESS_CONFIGS = {
+  base: { label: "基准情景 (Base)", mult: 1.0, desc: "基准 WACC 与盈利预测" },
+  hawkish: { label: "利率上行 (WACC +100bps)", mult: null, useBear: true, desc: "折现率 +100bps 且永续增速 -50bps" },
+  bear: { label: "盈利下修承压 (Bear)", mult: 0.82, desc: "Y1 营收增速 -10pct 且折现率 +100bps" },
+  bull: { label: "景气超预期 (Bull)", mult: null, useBull: true, desc: "Y1 营收增速 +8pct 且折现率 -75bps" },
+};
+
+function renderPmPortfolioStress(companies) {
+  const wrap = $("pm-portfolio-table-wrap"), sumEl = $("pm-stress-summary");
+  if (!wrap || !sumEl || !companies.length) return;
+  const defW = Number((100 / companies.length).toFixed(1));
+  companies.forEach(c => { if (state.pmWeights[c.ticker] === undefined) state.pmWeights[c.ticker] = defW; });
+  const cfg = PM_STRESS_CONFIGS[state.pmStressScenario] || PM_STRESS_CONFIGS.base;
+  let totalW = 0, weightedUp = 0, worst = null;
+  const computed = companies.map(c => {
+    const w = Math.max(0, Number(state.pmWeights[c.ticker] || 0));
+    totalW += w;
+    let stressedTp = c.dcf_implied_price;
+    if (cfg.useBear && c.dcf_bear_price) stressedTp = c.dcf_bear_price;
+    else if (cfg.useBull && c.dcf_bull_price) stressedTp = c.dcf_bull_price;
+    else if (cfg.mult) stressedTp = Number((c.dcf_implied_price * cfg.mult).toFixed(2));
+    const stressedUp = c.close_price ? (stressedTp / c.close_price - 1) : (c.upside_pct || 0);
+    const action = stressedUp >= 0.20 ? "建议超配" : (stressedUp >= 0.08 ? "标配增持" : (stressedUp >= -0.05 ? "持有观望" : "提示减仓"));
+    const actKind = stressedUp >= 0.20 ? "teal" : (stressedUp >= 0.08 ? "blue" : (stressedUp >= -0.05 ? "amber" : "red"));
+    if (!worst || stressedUp < worst.up) worst = { name: c.company_name, up: stressedUp };
+    return { ...c, w, stressedTp, stressedUp, action, actKind };
+  });
+  const den = totalW > 0 ? totalW : 1;
+  computed.forEach(r => { weightedUp += (r.w / den) * r.stressedUp; });
+
+  sumEl.innerHTML = `
+    <div class="pm-stress-box"><div class="ps-lbl">当前压力情景</div><div class="ps-val" style="font-size:15px;">${cfg.label}</div><div class="muted">${cfg.desc}</div></div>
+    <div class="pm-stress-box"><div class="ps-lbl">组合加权预期空间</div><div class="ps-val ${weightedUp >= 0 ? "chg-up" : "chg-down"}">${fmtPct(weightedUp)}</div><div class="muted">按当前模拟仓位加权（合计 ${totalW.toFixed(0)}%）</div></div>
+    <div class="pm-stress-box"><div class="ps-lbl">情景下最脆弱标的</div><div class="ps-val" style="font-size:16px;">${worst ? `${worst.name} (${fmtPct(worst.up)})` : "—"}</div><div class="muted">风控下行底线监控</div></div>
+  `;
+  wrap.innerHTML = `
+    <table>
+      <thead><tr><th>标的</th><th>模拟权重 (%)</th><th>现价</th><th>基准目标价</th><th>压力目标价</th><th>情景空间</th><th>PM 配置建议</th><th>状态</th><th>操作</th></tr></thead>
+      <tbody>
+        ${computed.map(r => `<tr>
+          <td><strong>${r.company_name}</strong> <span class="muted">${r.ticker}</span></td>
+          <td><input type="number" class="weight-input pm-w-inp" data-tk="${r.ticker}" min="0" max="100" step="5" value="${r.w}"></td>
+          <td>¥${fmtNum(r.close_price)}</td><td>¥${fmtNum(r.dcf_implied_price)}</td><td><strong>¥${fmtNum(r.stressedTp)}</strong></td>
+          <td>${badge(fmtPct(r.stressedUp), r.stressedUp >= 0 ? "teal" : "red")}</td>
+          <td>${badge(r.action, r.actKind)}</td><td>${badge(statusLabel(r.run_status), statusKind(r.run_status))}</td>
+          <td><button class="btn btn-outline btn-xs btn-pm-ic-go" data-tk="${r.ticker}">投委会审阅</button></td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+  `;
+  wrap.querySelectorAll(".pm-w-inp").forEach(inp => inp.addEventListener("change", () => { state.pmWeights[inp.dataset.tk] = Math.max(0, Number(inp.value) || 0); renderPmPortfolioStress(companies); }));
+  wrap.querySelectorAll(".btn-pm-ic-go").forEach(b => b.addEventListener("click", () => { state.activeTicker = b.dataset.tk; state.activeVersion = null; switchView("company"); }));
 }
 
 // =========================================================================
@@ -775,6 +836,43 @@ function renderCompany() {
     <div><div class="rh-thesis-label">核心投资结论</div><p class="rh-thesis-text">${fund.executive_thesis || ""}</p></div>
   `;
 
+  // PM vs Analyst distinct Company View
+  const isPM = state.role === "pm";
+  if (isPM) {
+    const up = hl.upside_pct ?? 0;
+    const recAction = up >= 0.20 ? "建议超配 / 重点建仓" : (up >= 0.08 ? "建议标配 / 逢低增持" : (up >= -0.05 ? "建议中性持有" : "建议谨慎规避 / 减仓"));
+    const highFlags = (m.redflags?.flags || []).filter(f => f.severity === "HIGH" || f.severity === "WARN");
+    $("pm-ic-decision-bar").innerHTML = `
+      <div>
+        <strong>投委会决策签发栏 · ${recAction}</strong>
+        <p>基金经理精简审阅模式：已聚焦核心逻辑、预期差、排雷红黄灯与估值安全边际，默认收起研究员建模底稿。</p>
+      </div>
+      <div class="header-actions">
+        <button id="btn-pm-toggle-detail" class="btn btn-ghost-dark">${state.pmShowAnalystDetail ? "收起研究员底稿" : "展开查看 DCF / 三表底稿"}</button>
+      </div>
+    `;
+    $("btn-pm-toggle-detail").addEventListener("click", () => {
+      state.pmShowAnalystDetail = !state.pmShowAnalystDetail;
+      $("comp-fundamentals-card").hidden = !state.pmShowAnalystDetail;
+      $("comp-dcf-card").hidden = !state.pmShowAnalystDetail;
+      $("btn-pm-toggle-detail").textContent = state.pmShowAnalystDetail ? "收起研究员底稿" : "展开查看 DCF / 三表底稿";
+    });
+    $("pm-ic-brief-grid").innerHTML = `
+      <div class="ic-brief-card"><h3>核心投资逻辑与催化</h3><ul>${(fund.bull_case || []).slice(0, 3).map(x => `<li>${x}</li>`).join("")}</ul></div>
+      <div class="ic-brief-card diff"><h3>我们与市场的最大不同</h3><p style="font-size:12.6px;color:#334155;">${fund.variant_perception || fund.executive_thesis || ""}</p></div>
+      <div class="ic-brief-card risk"><h3>风控排雷与下行底线</h3><ul>
+        <li>悲观情景（WACC +100bps）底线：<strong>¥${fmtNum(hl.dcf_bear_price)}</strong></li>
+        <li>财务排雷警报：<strong>${highFlags.length ? highFlags.length + " 项需关注" : "0 项高风险（已通过）"}</strong></li>
+        ${(fund.bear_risks || []).slice(0, 1).map(x => `<li>${x}</li>`).join("")}
+      </ul></div>
+    `;
+    $("comp-fundamentals-card").hidden = !state.pmShowAnalystDetail;
+    $("comp-dcf-card").hidden = !state.pmShowAnalystDetail;
+  } else {
+    $("comp-fundamentals-card").hidden = false;
+    $("comp-dcf-card").hidden = false;
+  }
+
   const labelMap = { ".xlsx": "📊 估值模型 (Excel)", ".pptx": "📽️ 路演材料 (10页 PPT)", ".pdf": "📄 深度研报 (4页 PDF)", ".html": "🌐 网页版研报 (HTML)", ".tex": "📝 LaTeX 源码" };
   const dls = (bundle.deliverables || []).filter(d => !d.name.endsWith(".json"));
   $("comp-downloads-card").hidden = !dls.length;
@@ -900,6 +998,11 @@ function renderEvo() {
 // WIRE EVENTS
 // =========================================================================
 document.querySelectorAll("[data-enter-role]").forEach(btn => btn.addEventListener("click", () => enterWithRole(btn.dataset.enterRole)));
+document.querySelectorAll("[data-stress]").forEach(btn => btn.addEventListener("click", () => {
+  state.pmStressScenario = btn.dataset.stress;
+  document.querySelectorAll("[data-stress]").forEach(b => b.classList.toggle("active", b === btn));
+  if (state.overview?.companies) renderPmPortfolioStress(state.overview.companies);
+}));
 document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
 document.querySelectorAll("[data-gov-tab]").forEach(btn => btn.addEventListener("click", () => switchGovSubTab(btn.dataset.govTab)));
 $("btn-switch-role").addEventListener("click", () => enterWithRole(state.role === "pm" ? "analyst" : "pm"));
