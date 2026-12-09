@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DeltaDesk AI 证券研究报告 | 中际旭创 (300308.SZ) v2</title>
+<style>
+  :root {
+    --navy: #0b1526;
+    --navy-2: #14243e;
+    --teal: #0d9488;
+    --teal-dark: #0f766e;
+    --teal-soft: #f0fdfa;
+    --slate: #64748b;
+    --ink: #0f172a;
+    --bg: #eef2f6;
+    --line: #cbd5e1;
+    --line-light: #e2e8f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink); background: var(--bg); margin: 0; padding: 24px 16px; line-height: 1.62; font-size: 13px;
+  }
+  .report-doc {
+    max-width: 1120px; margin: 0 auto; background: #fff;
+    border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(11,21,38,.08);
+  }
+  /* Masthead (CICC-style header bar in Navy + Teal) */
+  .masthead {
+    background: var(--navy); color: #fff; padding: 14px 30px;
+    display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--teal);
+  }
+  .mh-brand { font-size: 18px; font-weight: 800; letter-spacing: .02em; display: flex; align-items: center; gap: 10px; }
+  .mh-mark { background: var(--teal); color: #fff; width: 26px; height: 26px; border-radius: 6px; display: inline-grid; place-items: center; font-weight: 900; font-size: 15px; }
+  .mh-meta { font-size: 12px; color: #cbd5e1; text-align: right; }
+  .mh-meta strong { color: #5eead4; }
+
+  .page-block { padding: 26px 30px 30px; border-bottom: 2px dashed var(--line-light); }
+  .page-block:last-child { border-bottom: none; }
+
+  /* Page 1: CICC 2-Column Institutional Cover */
+  .cicc-cover { display: grid; grid-template-columns: 335px minmax(0, 1fr); gap: 26px; align-items: start; }
+  .cover-sidebar { border-right: 1px solid var(--line-light); padding-right: 22px; }
+  .rating-banner {
+    background: var(--teal); color: #fff; padding: 10px 14px; font-weight: 800; font-size: 15px;
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .rating-strip {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; border: 1px solid var(--navy); margin-bottom: 12px; text-align: center;
+  }
+  .rating-strip div { padding: 7px 4px; border-right: 1px solid var(--line-light); }
+  .rating-strip div:last-child { border-right: none; }
+  .rating-strip .rs-lbl { display: block; font-size: 10.5px; color: var(--slate); }
+  .rating-strip .rs-val { display: block; font-size: 13px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+  .rating-strip .rs-val.accent { color: var(--teal-dark); }
+
+  .side-title {
+    font-size: 12px; font-weight: 800; color: var(--navy); border-bottom: 2px solid var(--navy);
+    padding-bottom: 4px; margin: 14px 0 6px; display: flex; justify-content: space-between;
+  }
+  .side-title span { font-weight: 500; color: var(--slate); font-size: 11px; }
+
+  .kv-table { width: 100%; border-collapse: collapse; font-size: 11.8px; margin-bottom: 10px; font-variant-numeric: tabular-nums; }
+  .kv-table td { padding: 4px 2px; border-bottom: 1px solid var(--line-light); }
+  .kv-table td:last-child { text-align: right; font-weight: 700; color: var(--navy); }
+
+  .fin-mini { width: 100%; border-collapse: collapse; font-size: 11px; font-variant-numeric: tabular-nums; }
+  .fin-mini th { background: var(--navy); color: #fff; padding: 5px 4px; text-align: right; font-weight: 700; }
+  .fin-mini th:first-child { text-align: left; }
+  .fin-mini td { padding: 4px 4px; border-bottom: 1px solid var(--line-light); text-align: right; }
+  .fin-mini td:first-child { text-align: left; color: #334155; font-weight: 600; }
+  .fin-mini tr:nth-child(even) td { background: #f8fafc; }
+
+  /* Cover Right Main Body */
+  .cover-eyebrow { font-size: 12px; color: var(--teal-dark); font-weight: 700; margin-bottom: 4px; }
+  .cover-company { font-size: 26px; font-weight: 850; color: var(--navy); margin: 0; line-height: 1.2; }
+  .cover-headline { font-size: 17px; font-weight: 700; color: var(--navy-2); margin: 6px 0 14px; padding-bottom: 10px; border-bottom: 2px solid var(--teal); }
+
+  .kpi-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+  .kpi-chip { background: #f8fafc; border: 1px solid var(--line-light); border-top: 3px solid var(--teal); padding: 9px 11px; }
+  .kpi-chip .kl { font-size: 11px; color: var(--slate); }
+  .kpi-chip .kv { font-size: 18px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+  .sec-h { font-size: 14px; font-weight: 800; color: var(--navy); margin: 14px 0 6px; padding-left: 8px; border-left: 3.5px solid var(--teal); }
+  .hl-item { margin-bottom: 9px; font-size: 13px; color: #1e293b; text-align: justify; }
+  .hl-item strong { color: var(--navy); }
+  .callout-box { background: var(--teal-soft); border-left: 3.5px solid var(--teal); padding: 10px 14px; margin: 10px 0; font-size: 12.8px; color: var(--navy); }
+  .clean-ul { margin: 4px 0 10px 18px; padding: 0; font-size: 12.8px; color: #334155; }
+  .clean-ul li { margin-bottom: 4px; }
+
+  /* Page 2+: Institutional Tables & 2-Column Financial Sheet */
+  .page-sec-title {
+    font-size: 16px; font-weight: 800; color: var(--navy); border-bottom: 2.5px solid var(--navy);
+    padding-bottom: 6px; margin: 0 0 16px; display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .page-sec-title span { font-size: 11.5px; font-weight: 500; color: var(--slate); }
+  .stmt-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 22px; align-items: start; }
+
+  table.inst-tbl { width: 100%; border-collapse: collapse; font-size: 11.8px; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+  table.inst-tbl th { background: var(--navy); color: #fff; padding: 6px 8px; text-align: right; font-weight: 700; white-space: nowrap; }
+  table.inst-tbl th:first-child { text-align: left; }
+  table.inst-tbl td { padding: 5px 8px; border-bottom: 1px solid var(--line-light); text-align: right; white-space: nowrap; }
+  table.inst-tbl td:first-child { text-align: left; color: #1e293b; }
+  table.inst-tbl tr:nth-child(even) td { background: #f8fafc; }
+  table.inst-tbl tr.grp-row td { background: #e2e8f0 !important; font-weight: 800; color: var(--navy); text-align: left; font-size: 11.5px; }
+  table.inst-tbl tr.hi-row td { background: var(--teal-soft) !important; font-weight: 800; color: var(--navy); }
+
+  .charts-2x2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+  .charts-2x2 img { width: 100%; border: 1px solid var(--line-light); display: block; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; }
+  .b-pass { background: #ccfbf1; color: #0f766e; }
+  .b-warn { background: #fef3c7; color: #b45309; }
+  .b-high { background: #fee2e2; color: #b91c1c; }
+
+  .disclaimer-box {
+    background: #f8fafc; border: 1px solid var(--line-light); padding: 12px 16px;
+    font-size: 11.5px; color: #475569; margin-top: 14px; line-height: 1.6;
+  }
+  .source-line { font-size: 11px; color: var(--slate); margin-top: 6px; }
+  code { font-family: Consolas, monospace; font-size: 11px; word-break: break-all; }
+  @media (max-width: 900px) {
+    .cicc-cover, .stmt-grid, .charts-2x2, .grid-2, .kpi-bar { grid-template-columns: 1fr; }
+    .cover-sidebar { border-right: none; border-bottom: 1px solid var(--line-light); padding-right: 0; padding-bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+
+
+
+<div class="report-doc">
+  <!-- Top Institutional Masthead -->
+  <header class="masthead">
+    <div class="mh-brand">
+      <span class="mh-mark">Δ</span>
+      <span>DeltaDesk AI 证券研究报告</span>
+    </div>
+    <div class="mh-meta">
+      <strong>财报更新点评</strong> · 2026-04-30<br>
+      A 股证券研究 · 中际旭创 (300308.SZ) · V2
+    </div>
+  </header>
+
+  <!-- PAGE 1: CICC 2-Column Cover -->
+  <section class="page-block">
+    <div class="cicc-cover">
+      <!-- Left Sidebar: Rating, Stock Quote & Financial Summary -->
+      <aside class="cover-sidebar">
+        <div class="rating-banner">
+          <span>维持 增持</span>
+          <span>OUTPERFORM</span>
+        </div>
+
+        <div class="rating-strip">
+          <div>
+            <span class="rs-lbl">股票代码</span>
+            <span class="rs-val">300308.SZ</span>
+          </div>
+          <div>
+            <span class="rs-lbl">股票评级</span>
+            <span class="rs-val accent">增持</span>
+          </div>
+          <div>
+            <span class="rs-lbl">目标价</span>
+            <span class="rs-val accent">¥274.69</span>
+          </div>
+        </div>
+
+        <div class="side-title">公司基本资料 <span>RMB</span></div>
+        <table class="kv-table">
+          <tr><td>最新参考收盘价</td><td>¥245.00</td></tr>
+          <tr><td>DCF 估值区间</td><td>¥249.64 ~ ¥309.94</td></tr>
+          <tr><td>隐含上涨空间</td><td>+12.1%</td></tr>
+          <tr><td>总市值 (估算)</td><td>2871.4 亿元</td></tr>
+          <tr><td>基准财报期</td><td>FY2025 (2026-04-20)</td></tr>
+          <tr><td>可比公司数量</td><td>5 家 A 股同行</td></tr>
+        </table>
+
+        
+        <div class="side-title">核心财务指标摘要 <span>(人民币 亿元)</span></div>
+        <table class="fin-mini">
+          <thead>
+            <tr><th>项目</th><th>2025A</th><th>2026E</th><th>2027E</th><th>2028E</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>营业收入</td><td>382.4</td><td>504.8</td><td>638.5</td><td>772.6</td></tr>
+            <tr><td>同比增速</td><td>+60.3%</td><td>+32.0%</td><td>+26.5%</td><td>+21.0%</td></tr>
+            <tr><td>归母净利润</td><td>108.0</td><td>139.6</td><td>173.3</td><td>205.5</td></tr>
+            <tr><td>同比增速</td><td>+108.8%</td><td>+29.3%</td><td>+24.1%</td><td>+18.6%</td></tr>
+            <tr><td>每股收益 (EPS)</td><td>9.21</td><td>11.91</td><td>14.79</td><td>17.53</td></tr>
+            <tr><td>每股净资产 (BPS)</td><td>26.98</td><td>35.56</td><td>46.20</td><td>58.83</td></tr>
+            <tr><td>每股经营现金流</td><td>9.30</td><td>12.16</td><td>15.28</td><td>18.37</td></tr>
+            <tr><td>市盈率 (P/E)</td><td>26.6x</td><td>20.6x</td><td>16.6x</td><td>14.0x</td></tr>
+            <tr><td>市净率 (P/B)</td><td>9.08x</td><td>6.89x</td><td>5.30x</td><td>4.16x</td></tr>
+            <tr><td>EV/EBITDA</td><td>20.6x</td><td>15.4x</td><td>12.0x</td><td>9.7x</td></tr>
+            <tr><td>净资产收益率 ROE</td><td>34.2%</td><td>33.5%</td><td>32.0%</td><td>29.8%</td></tr>
+          </tbody>
+        </table>
+        <div class="source-line">资料来源：公司公告，东方财富，DeltaDesk AI 研究部</div>
+        
+      </aside>
+
+      <!-- Right Main Content Column -->
+      <div class="cover-main">
+        <div class="cover-eyebrow">财报更新点评 · 逻辑方向：Strengthened</div>
+        <h1 class="cover-company">中际旭创 (300308.SZ)</h1>
+        <div class="cover-headline">中际旭创：FY2025 业绩兑现强化逻辑，盈利与估值中枢上移</div>
+
+        <div class="kpi-bar">
+          <div class="kpi-chip"><div class="kl">营业收入 (亿元)</div><div class="kv" data-metric="revenue">382.40</div></div>
+          <div class="kpi-chip"><div class="kl">归母净利润 (亿元)</div><div class="kv" data-metric="net_profit_parent">107.97</div></div>
+          <div class="kpi-chip"><div class="kl">综合毛利率</div><div class="kv" data-metric="gross_margin_pct">42.04%</div></div>
+          <div class="kpi-chip"><div class="kl">DCF 目标价 (元/股)</div><div class="kv" data-metric="dcf_implied_price">274.69</div></div>
+        </div>
+
+        <div class="sec-h">投资亮点 / 关注要点</div>
+        
+        <div class="hl-item"><strong>1. 业绩成长与经营杠杆：</strong>FY2025 公司实现营业收入 382.40 亿元（同比 +60.3%），归母净利润 107.97 亿元（同比 +108.8%），经营杠杆 1.81x。预计 2026E/2027E 营收分别达 504.8/638.5 亿元，保持稳健扩张。</div>
+        
+        <div class="hl-item"><strong>2. 盈利结构与现金流质量：</strong>当期综合毛利率 42.04%（同比 +8.23pct），归母净利率 28.23%。经营现金流 108.96 亿元（OCF/净利 1.01x），杜邦拆解当期 ROE 34.2%，盈利含金量较高。</div>
+        
+        <div class="hl-item"><strong>3. 行业对标与估值安全边际：</strong>对比 5 家 A 股同行业可比公司（同行中位数 P/E 33.8x vs 公司 26.6x），结合 5 年期 FCFF 估值模型（WACC 9.50%、永续增长 g 2.50%），测算合理价值 ¥274.69/股，估值区间 ¥249.64–¥309.94。</div>
+        
+
+        <div class="sec-h">我们与市场的最大不同</div>
+        <div class="callout-box">市场多以静态 PE 线性外推周期波动，我们更侧重公司毛利率中枢变化与自由现金流转化效率（当期 OCF/净利 1.01x，ROE 34.2%）。通过 5 年 FCFF 现金流折现与 5 家同业交叉验证，公司合理价值 ¥274.69/股，较当前参考价隐含 +12.1% 空间。</div>
+
+        <div class="sec-h">潜在催化剂</div>
+        <ul class="clean-ul">
+          <li>下期定期报告业绩兑现（重点验证 2026E 营收 504.8 亿元及毛利率趋势）</li><li>核心高毛利新品放量节奏与头部客户订单份额提升</li><li>板块景气度回暖与可比公司估值中枢修复</li>
+        </ul>
+
+        <div class="sec-h">盈利预测与估值</div>
+        <p class="hl-item">我们预计公司 2026E/2027E 归母净利润分别为 139.62/173.30 亿元，对应 EPS 为 11.91/14.79 元，当前股价对应 2026E P/E 为 20.6x。基于 DCF（WACC 9.50%、g 2.50%、退出 EV/EBITDA 16.0x），给予目标价 ¥274.69（较参考价 +12.1%），对应评级「增持」。</p>
+
+        <div class="sec-h">风险提示</div>
+        <ul class="clean-ul">
+          <li>若 WACC 上行 100bps 且永续增速下调 50bps，悲观情景估值回落至 ¥249.64/股。</li><li>下游需求与资本开支节奏放缓、行业价格竞争加剧及上游原材料波动风险。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: CICC 财务报表和主要财务比率 -->
+  <section class="page-block">
+    <div class="page-sec-title">
+      <span>财务报表和主要财务比率</span>
+      <span>单位：人民币 亿元（除每股指标与比率外）</span>
+    </div>
+
+    
+    <div class="stmt-grid">
+      <!-- Left: 3 Statements -->
+      <div>
+        <table class="inst-tbl">
+          <thead><tr><th>利润表 (亿元)</th><th>2025A</th><th>2026E</th><th>2027E</th><th>2028E</th></tr></thead>
+          <tbody>
+            <tr class="hi-row"><td>营业收入</td><td>382.40</td><td>504.77</td><td>638.53</td><td>772.62</td></tr>
+            <tr><td>毛利</td><td>160.76</td><td>210.26</td><td>263.51</td><td>315.86</td></tr>
+            <tr><td>营业利润 (EBIT)</td><td>127.02</td><td>164.42</td><td>203.89</td><td>241.73</td></tr>
+            <tr><td>EBITDA</td><td>137.42</td><td>179.57</td><td>223.04</td><td>264.91</td></tr>
+            <tr class="hi-row"><td>归母净利润</td><td>107.97</td><td>139.62</td><td>173.30</td><td>205.47</td></tr>
+          </tbody>
+        </table>
+
+        <table class="inst-tbl">
+          <thead><tr><th>资产负债表简表 (亿元)</th><th>2025A</th><th>2026E</th><th>2027E</th><th>2028E</th></tr></thead>
+          <tbody>
+            <tr><td>货币资金</td><td>77.92</td><td>147.69</td><td>235.04</td><td>339.79</td></tr>
+            <tr><td>应收账款</td><td>73.80</td><td>97.42</td><td>123.23</td><td>149.11</td></tr>
+            <tr class="hi-row"><td>资产总计 (估算)</td><td>452.89</td><td>557.71</td><td>687.17</td><td>839.80</td></tr>
+            <tr><td>有息负债</td><td>34.50</td><td>34.50</td><td>34.50</td><td>34.50</td></tr>
+            <tr><td>负债合计 (估算)</td><td>136.68</td><td>140.97</td><td>145.65</td><td>150.34</td></tr>
+            <tr class="hi-row"><td>归母所有者权益</td><td>316.21</td><td>416.74</td><td>541.52</td><td>689.46</td></tr>
+          </tbody>
+        </table>
+
+        <table class="inst-tbl">
+          <thead><tr><th>现金流量表简表 (亿元)</th><th>2025A</th><th>2026E</th><th>2027E</th><th>2028E</th></tr></thead>
+          <tbody>
+            <tr><td>经营活动现金流 (OCF)</td><td>108.96</td><td>142.53</td><td>179.08</td><td>215.24</td></tr>
+            <tr><td>资本开支 (CapEx)</td><td>27.60</td><td>35.33</td><td>44.70</td><td>54.08</td></tr>
+            <tr class="hi-row"><td>企业自由现金流 (FCFF)</td><td>81.36</td><td>107.33</td><td>134.39</td><td>161.16</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Right: 6-Category Financial Ratios + Company Intro -->
+      <div>
+        <table class="inst-tbl">
+          <thead><tr><th>主要财务比率</th><th>2025A</th><th>2026E</th><th>2027E</th><th>2028E</th></tr></thead>
+          <tbody>
+            <tr class="grp-row"><td colspan="5">成长能力</td></tr>
+            <tr><td>营业收入同比</td><td>+60.3%</td><td>+32.0%</td><td>+26.5%</td><td>+21.0%</td></tr>
+            <tr><td>归母净利润同比</td><td>+108.8%</td><td>+29.3%</td><td>+24.1%</td><td>+18.6%</td></tr>
+
+            <tr class="grp-row"><td colspan="5">盈利能力</td></tr>
+            <tr><td>综合毛利率</td><td>42.04%</td><td>41.65%</td><td>41.27%</td><td>40.88%</td></tr>
+            <tr><td>EBIT 利润率</td><td>33.22%</td><td>32.57%</td><td>31.93%</td><td>31.29%</td></tr>
+            <tr><td>归母净利率</td><td>28.23%</td><td>27.66%</td><td>27.14%</td><td>26.59%</td></tr>
+
+            <tr class="grp-row"><td colspan="5">偿债与资本结构</td></tr>
+            <tr><td>资产负债率</td><td>30.2%</td><td>25.3%</td><td>21.2%</td><td>17.9%</td></tr>
+            <tr><td>净负债率 (Net Debt/Eq)</td><td>-13.7%</td><td>-27.2%</td><td>-37.0%</td><td>-44.3%</td></tr>
+
+            <tr class="grp-row"><td colspan="5">回报率分析</td></tr>
+            <tr><td>净资产收益率 (ROE)</td><td>34.2%</td><td>33.5%</td><td>32.0%</td><td>29.8%</td></tr>
+            <tr><td>总资产收益率 (ROA)</td><td>23.8%</td><td>25.0%</td><td>25.2%</td><td>24.5%</td></tr>
+
+            <tr class="grp-row"><td colspan="5">每股指标 (元)</td></tr>
+            <tr><td>每股收益 (EPS)</td><td>9.21</td><td>11.91</td><td>14.79</td><td>17.53</td></tr>
+            <tr><td>每股净资产 (BPS)</td><td>26.98</td><td>35.56</td><td>46.20</td><td>58.83</td></tr>
+            <tr><td>每股经营现金流</td><td>9.30</td><td>12.16</td><td>15.28</td><td>18.37</td></tr>
+
+            <tr class="grp-row"><td colspan="5">估值分析</td></tr>
+            <tr><td>市盈率 (P/E)</td><td>26.6x</td><td>20.6x</td><td>16.6x</td><td>14.0x</td></tr>
+            <tr><td>市净率 (P/B)</td><td>9.08x</td><td>6.89x</td><td>5.30x</td><td>4.16x</td></tr>
+            <tr><td>EV/EBITDA</td><td>20.6x</td><td>15.4x</td><td>12.0x</td><td>9.7x</td></tr>
+          </tbody>
+        </table>
+
+        <div class="sec-h" style="margin-top:8px;">公司简介</div>
+        <p style="font-size:12px; color:#334155; margin:4px 0 0;">中际旭创是全球领先的高速光通信收发模块龙头，核心产品覆盖 400G/800G/1.6T 数通光模块及硅光方案。</p>
+      </div>
+    </div>
+    <div class="source-line">资料来源：公司公告，东方财富，DeltaDesk AI 研究部</div>
+    
+  </section>
+
+  <!-- PAGE 3: Charts, Thesis Diff, DCF Model & 5x5 Sensitivity -->
+  <section class="page-block">
+    <div class="page-sec-title">
+      <span>核心图表、DCF 自由现金流预测与敏感性分析</span>
+      <span>WACC: <span data-metric="wacc_pct">9.50%</span> · 永续增长 g: 2.50%</span>
+    </div>
+
+    
+    <div class="sec-h" style="margin-top:0;">盈利预测与核心指标变动 (v1 → v2)</div>
+    <p style="margin:4px 0 10px; font-size:12.5px; color:#334155;">Living Update v1 -> v2: Stance Strengthened (4 BEAT / 0 MISS). DCF Fair Value moved 192.19 -> 274.69 RMB/sh.</p>
+    <table class="inst-tbl">
+      <thead><tr><th>核心变动指标</th><th>上期 (v1)</th><th>本期 (v2)</th><th>变动 (Delta)</th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td><strong>营业收入</strong></td>
+          <td>238.62</td>
+          <td><strong>382.40</strong></td>
+          <td>+143.78</td>
+        </tr>
+        
+        <tr>
+          <td><strong>归母净利润</strong></td>
+          <td>51.71</td>
+          <td><strong>107.97</strong></td>
+          <td>+56.26</td>
+        </tr>
+        
+        <tr>
+          <td><strong>综合毛利率</strong></td>
+          <td>33.81%</td>
+          <td><strong>42.04%</strong></td>
+          <td>+8.23pct</td>
+        </tr>
+        
+        <tr>
+          <td><strong>现金转化率 (OCF/净利)</strong></td>
+          <td>0.61</td>
+          <td><strong>1.01</strong></td>
+          <td>+0.40</td>
+        </tr>
+        
+        <tr>
+          <td><strong>DCF 合理价值</strong></td>
+          <td>192.19</td>
+          <td><strong>274.69</strong></td>
+          <td>+82.50</td>
+        </tr>
+        
+        <tr>
+          <td><strong>相对现价隐含空间</strong></td>
+          <td>55.61%</td>
+          <td><strong>12.12%</strong></td>
+          <td>-43.49pct</td>
+        </tr>
+        
+      </tbody>
+    </table>
+    
+
+    <div class="charts-2x2">
+      <img src="figures/financial_trend.png" alt="Financial Trend">
+      <img src="figures/margin_cash_quality.png" alt="Margin and Cash Quality">
+      <img src="figures/valuation_football_field.png" alt="Valuation Football Field">
+      <img src="figures/peer_comps.png" alt="Peer Comps">
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <div class="sec-h" style="margin-top:0;">5 年期 FCFF 现金流折现预测 (亿元)</div>
+        <table class="inst-tbl">
+          <thead><tr><th>预测期</th><th>增速</th><th>营收</th><th>EBIT率</th><th>NOPAT</th><th>FCFF</th><th>PV</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <td>FY2026E</td>
+              <td>32.0%</td>
+              <td>504.8</td>
+              <td>32.6%</td>
+              <td>139.8</td>
+              <td>107.3</td>
+              <td>98.0</td>
+            </tr>
+            
+            <tr>
+              <td>FY2027E</td>
+              <td>26.5%</td>
+              <td>638.5</td>
+              <td>31.9%</td>
+              <td>173.3</td>
+              <td>134.4</td>
+              <td>112.1</td>
+            </tr>
+            
+            <tr>
+              <td>FY2028E</td>
+              <td>21.0%</td>
+              <td>772.6</td>
+              <td>31.3%</td>
+              <td>205.5</td>
+              <td>161.2</td>
+              <td>122.7</td>
+            </tr>
+            
+            <tr>
+              <td>FY2029E</td>
+              <td>15.5%</td>
+              <td>892.4</td>
+              <td>30.6%</td>
+              <td>232.4</td>
+              <td>184.8</td>
+              <td>128.5</td>
+            </tr>
+            
+            <tr>
+              <td>FY2030E</td>
+              <td>10.0%</td>
+              <td>981.6</td>
+              <td>30.0%</td>
+              <td>250.3</td>
+              <td>202.1</td>
+              <td>128.4</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        <div class="source-line">
+          EV 3176.0亿 + 净现金 +43.4亿 = 股权价值 3219.4亿 → 每股 ¥274.69
+        </div>
+      </div>
+
+      <div>
+        <div class="sec-h" style="margin-top:0;">DCF 5×5 敏感性矩阵 (WACC × g，元/股)</div>
+        <table class="inst-tbl">
+          <thead>
+            <tr><th>WACC \ g</th><th>1.50%</th><th>2.00%</th><th>2.50%</th><th>3.00%</th><th>3.50%</th></tr>
+          </thead>
+          <tbody>
+            
+            <tr class="">
+              <td><strong>8.00%</strong></td>
+              
+              <td>¥239.54</td>
+              
+              <td>¥255.79</td>
+              
+              <td>¥275.00</td>
+              
+              <td>¥298.05</td>
+              
+              <td>¥326.22</td>
+              
+            </tr>
+            
+            <tr class="">
+              <td><strong>8.75%</strong></td>
+              
+              <td>¥213.86</td>
+              
+              <td>¥226.46</td>
+              
+              <td>¥241.07</td>
+              
+              <td>¥258.22</td>
+              
+              <td>¥278.65</td>
+              
+            </tr>
+            
+            <tr class="hi-row">
+              <td><strong>9.50%</strong></td>
+              
+              <td>¥193.02</td>
+              
+              <td>¥203.02</td>
+              
+              <td>¥214.44</td>
+              
+              <td>¥227.62</td>
+              
+              <td>¥243.00</td>
+              
+            </tr>
+            
+            <tr class="">
+              <td><strong>10.25%</strong></td>
+              
+              <td>¥175.78</td>
+              
+              <td>¥183.86</td>
+              
+              <td>¥192.99</td>
+              
+              <td>¥203.38</td>
+              
+              <td>¥215.31</td>
+              
+            </tr>
+            
+            <tr class="">
+              <td><strong>11.00%</strong></td>
+              
+              <td>¥161.29</td>
+              
+              <td>¥167.93</td>
+              
+              <td>¥175.35</td>
+              
+              <td>¥183.71</td>
+              
+              <td>¥193.17</td>
+              
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: Peer Comps, Forensics, Post-Mortem, Rating Legend & Legal Disclaimer -->
+  <section class="page-block">
+    <div class="page-sec-title">
+      <span>可比公司估值表、财务排雷与重要声明</span>
+      <span>共覆盖 5 家 A 股同行业可比公司</span>
+    </div>
+
+    <div class="sec-h" style="margin-top:0;">图表：A 股同行业可比公司估值表</div>
+    <table class="inst-tbl">
+      <thead>
+        <tr>
+          <th>股票代码</th><th>公司名称</th><th>交易货币</th><th>参考股价</th><th>总市值(亿)</th>
+          <th>P/E (TTM)</th><th>P/B</th><th>P/S</th><th>EV/EBITDA</th><th>毛利率</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr class="hi-row">
+          <td>300308.SZ</td><td>中际旭创</td><td>CNY</td>
+          <td>245.00</td>
+          <td>2871.4</td>
+          <td>26.59</td><td>9.08</td><td>7.51</td><td>20.58</td>
+          <td>42.0%</td>
+        </tr>
+        
+        <tr class="">
+          <td>300502.SZ</td><td>新易盛</td><td>CNY</td>
+          <td>238.00</td>
+          <td>2365.7</td>
+          <td>24.82</td><td>13.75</td><td>9.52</td><td>19.71</td>
+          <td>48.5%</td>
+        </tr>
+        
+        <tr class="">
+          <td>300394.SZ</td><td>天孚通信</td><td>CNY</td>
+          <td>62.50</td>
+          <td>682.1</td>
+          <td>33.82</td><td>11.09</td><td>13.21</td><td>25.15</td>
+          <td>54.2%</td>
+        </tr>
+        
+        <tr class="">
+          <td>002281.SZ</td><td>光迅科技</td><td>CNY</td>
+          <td>46.80</td>
+          <td>371.7</td>
+          <td>43.99</td><td>3.95</td><td>4.01</td><td>26.5</td>
+          <td>23.8%</td>
+        </tr>
+        
+        <tr class="">
+          <td>000988.SZ</td><td>华工科技</td><td>CNY</td>
+          <td>44.20</td>
+          <td>444.4</td>
+          <td>30.03</td><td>4.1</td><td>3.26</td><td>19.8</td>
+          <td>22.6%</td>
+        </tr>
+        
+        <tr class="">
+          <td>603083.SH</td><td>剑桥科技</td><td>CNY</td>
+          <td>41.50</td>
+          <td>111.2</td>
+          <td>41.97</td><td>4.48</td><td>2.6</td><td>23.64</td>
+          <td>21.9%</td>
+        </tr>
+        
+        <tr class="hi-row">
+          <td colspan="5">同行可比中位数 (剔除目标公司与 N/M)</td>
+          <td>33.82</td>
+          <td>4.48</td>
+          <td>4.01</td>
+          <td>23.64</td>
+          <td>23.8%</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="grid-2">
+      <div>
+        <div class="sec-h">财务排雷扫描 (Release v0.1.0)</div>
+        <table class="inst-tbl">
+          <thead><tr><th>级别</th><th>规则</th><th>审计提示</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <td><span class="badge b-pass">INFO</span></td>
+              <td>clean_forensic_screen</td><td style="white-space:normal;">No material A-share forensic red-flags triggered under active screening rules.</td>
+            </tr>
+            
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="sec-h">投资评级说明</div>
+        <table class="inst-tbl">
+          <thead><tr><th>评级档位</th><th>定量标准（目标价较现价空间）</th></tr></thead>
+          <tbody>
+            
+            <tr><td><strong>买入 (BUY)</strong></td><td>目标价较现价隐含空间 ≥ +20%</td></tr>
+            
+            <tr><td><strong>增持 (OUTPERFORM)</strong></td><td>目标价较现价隐含空间 +8% 至 +20%</td></tr>
+            
+            <tr><td><strong>持有 (HOLD)</strong></td><td>目标价较现价隐含空间 -8% 至 +8%</td></tr>
+            
+            <tr><td><strong>谨慎 (UNDERPERFORM)</strong></td><td>目标价较现价隐含空间 < -8%</td></tr>
+            
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="disclaimer-box">
+      <strong>重要声明与数据溯源：</strong>
+      本报告由 DeltaDesk AI 确定性金融估值引擎生成并通过 6 项硬门禁核验（跨端数字对账、Excel 活公式、可比中位数口径、PDF 完整性与 SHA-256 清单校验）。
+      本报告基于公开财报与市场行情数据测算，不构成具体投资建议或自动交易指令，投资者应结合自身风险承受能力独立决策。<br>
+      Snapshot: <code>FY2025_annual</code> | Filing Date: 2026-04-20 |
+      SHA-256: <code>33d858868d05c430625f9adb3087f4fc0e36697e4dd27a2cd4040be8d7fd4c32</code> | Source: SZSE / Cninfo FY2025 Annual Report Extract (Reference close illustrative for demo)
+    </div>
+  </section>
+</div>
+</body>
+</html>

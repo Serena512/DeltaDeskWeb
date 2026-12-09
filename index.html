@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DeltaDesk AI — A 股投研工作台</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/app_static.js" defer></script>
+</head>
+<body class="login-body" id="root-body">
+  <!-- LOGIN ENTRY SCREEN (2-Button Role Entry) -->
+  <div id="login-screen" class="login-layout">
+    <section class="login-hero">
+      <div class="brand-lockup">
+        <div class="brand-mark">Δ</div>
+        <div>
+          <div class="brand-title">DeltaDesk AI</div>
+          <div class="brand-sub">A-Share Equity Research Desk</div>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <h1>A 股投研与持续跟踪工作台</h1>
+        <p>
+          支持任意 A 股实时行情、财报与公告拉取、行业板块监控、5 家同行自动对标、DCF 交互估值，以及券商标准 Excel / PPT / PDF 研报一键导出。
+        </p>
+        <div class="hero-metrics">
+          <div class="hm"><strong>全 A 股</strong><span>.SZ / .SH / .BJ</span></div>
+          <div class="hm"><strong>5 家同行</strong><span>同行业自动对标</span></div>
+          <div class="hm"><strong>三件套</strong><span>Excel · PPT · PDF</span></div>
+        </div>
+      </div>
+
+      <div class="hero-foot">
+        DeltaDesk AI · Web Research Portal
+      </div>
+    </section>
+
+    <section class="login-card-wrap">
+      <div class="login-card role-entry-card">
+        <h2>进入工作台</h2>
+        <p class="muted">无需密码，直接选择角色即可进入对应的专属界面。</p>
+
+        <div class="role-entry-grid">
+          <button type="button" class="role-entry-btn pm-card" data-enter-role="pm">
+            <div class="re-top">
+              <span class="re-icon">👔</span>
+              <span class="re-tag">PM 视角</span>
+            </div>
+            <strong>基金经理</strong>
+            <p>组合评级总览、待审批研报一键签发、DCF 压力测试、假设复盘与规则版本决策。</p>
+            <span class="re-cta">进入基金经理界面 →</span>
+          </button>
+
+          <button type="button" class="role-entry-btn analyst-card" data-enter-role="analyst">
+            <div class="re-top">
+              <span class="re-icon">📊</span>
+              <span class="re-tag">ANALYST 视角</span>
+            </div>
+            <strong>研究员</strong>
+            <p>任意 A 股一键拉取实时行情与年报、DCF 交互建模、5 家同行对标与研报三件套导出。</p>
+            <span class="re-cta">进入研究员界面 →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="app-shell" class="app-shell" hidden>
+    <aside class="sidebar">
+      <div class="brand-lockup compact">
+        <div class="brand-mark">Δ</div>
+        <div>
+          <div class="brand-title">DeltaDesk AI</div>
+          <div class="brand-sub">A 股投研工作台</div>
+        </div>
+      </div>
+
+      <form id="sidebar-quick-form" class="quick-box analyst-only">
+        <input id="sidebar-quick-ticker" placeholder="6位代码，如 600519" maxlength="9" required>
+        <button type="submit" class="btn btn-primary btn-xs">一键拉取</button>
+      </form>
+
+      <div class="sidebar-release pm-only" style="margin-top:2px; border-color: rgba(251,191,36,.28);">
+        <div class="sr-label">当前工作模式</div>
+        <div class="sr-val" style="color:#fde68a;">基金经理审批与决策</div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-view="overview" id="nav-overview-btn">📊 覆盖池</button>
+        <button class="nav-item" data-view="sectors">🔥 板块与快讯</button>
+        <button class="nav-item" data-view="company">🏢 个股研报</button>
+        <button class="nav-item" data-view="governance" id="nav-gov-btn">⚙️ 质控与复盘</button>
+      </nav>
+
+      <div class="sidebar-release">
+        <div class="sr-label">规则版本</div>
+        <div class="sr-val" id="sidebar-release-ver">v0.2.0</div>
+      </div>
+
+      <div class="sidebar-user">
+        <div>
+          <div class="su-name" id="su-name">研究员</div>
+          <span id="su-role-pill" class="role-pill-analyst">ANALYST 研究员视角</span>
+        </div>
+        <div class="sidebar-user-actions">
+          <button id="btn-switch-role" class="btn btn-ghost-dark">切基金经理</button>
+          <button id="btn-logout" class="btn btn-ghost-dark">退出</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-canvas">
+      <div id="toast-bar" class="toast" hidden></div>
+
+      <!-- VIEW 1: Coverage Pool / PM Approval Desk -->
+      <section id="view-overview" class="view-section">
+        <div class="page-header">
+          <div><h1 id="overview-heading">研究员覆盖池</h1></div>
+          <div class="header-actions">
+            <form id="overview-quick-form" class="inline-quick analyst-only">
+              <input id="overview-quick-ticker" placeholder="输入任意6位A股代码 (如 600519)" maxlength="9" required>
+              <button type="submit" class="btn btn-primary">一键拉取分析</button>
+            </form>
+            <button id="btn-pm-goto-evo" class="btn btn-primary pm-only">查看规则版本与复盘</button>
+          </div>
+        </div>
+
+        <div id="role-overview-banner"></div>
+        <div class="kpi-grid" id="overview-kpis"></div>
+
+        <div class="card pm-only" id="pm-approval-queue-card">
+          <div class="card-head">
+            <h2>待签发研报队列</h2>
+            <span class="muted">核验通过后由基金经理一键批准对外发布</span>
+          </div>
+          <div id="pm-approval-queue" class="pm-queue-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 id="overview-table-title">已跟踪标的</h2>
+            <span class="muted">点击任意行进入个股研报</span>
+          </div>
+          <div class="table-wrap" id="overview-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Sector Monitor & News -->
+      <section id="view-sectors" class="view-section" hidden>
+        <div class="page-header">
+          <div><h1>板块行情与行业快讯</h1></div>
+          <div class="header-actions">
+            <span id="sector-mode-badge" class="badge badge-slate">加载中</span>
+            <button id="btn-refresh-sectors-live" class="btn btn-primary">刷新行情</button>
+          </div>
+        </div>
+
+        <div class="index-strip" id="sector-indices-strip"></div>
+        <div class="kpi-grid" id="sector-kpis"></div>
+
+        <div class="sector-layout">
+          <div class="card">
+            <div class="card-head">
+              <h2>行业板块行情</h2>
+              <input id="sector-search" class="search-ctrl" placeholder="搜索板块或龙头股..." aria-label="筛选板块">
+            </div>
+            <div class="table-wrap" id="sector-table-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>7×24 行业快讯</h2>
+              <span class="muted" id="news-source-meta"></span>
+            </div>
+            <div id="sector-news-feed" class="news-feed"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Company Research Workbench -->
+      <section id="view-company" class="view-section" hidden>
+        <div class="page-header">
+          <div>
+            <h1 id="comp-title">请选择标的</h1>
+            <div class="muted" id="comp-eyebrow"></div>
+          </div>
+          <div class="header-actions">
+            <select id="comp-ticker-select" class="select-ctrl" aria-label="切换标的"></select>
+            <div id="comp-version-pills" class="pill-group"></div>
+            <button id="btn-preview-report" class="btn btn-outline">在线预览研报</button>
+            <button id="btn-approve-delivery" class="btn btn-primary" hidden>批准发布</button>
+          </div>
+        </div>
+
+        <div id="comp-rating-hero" class="rating-hero"></div>
+
+        <div class="card compact-card" id="comp-downloads-card">
+          <div class="card-head" style="margin-bottom:8px;">
+            <h3>研报与模型导出</h3>
+            <span class="muted" id="comp-status-mini"></span>
+          </div>
+          <div id="comp-downloads" class="download-strip"></div>
+        </div>
+
+        <div class="card" id="comp-market-card">
+          <div class="card-head">
+            <h2>实时行情、技术指标与最新公告</h2>
+            <div class="header-actions">
+              <span class="muted" id="mkt-updated-at">正在加载实时行情...</span>
+              <button id="btn-load-market" class="btn btn-outline btn-xs">刷新实时行情</button>
+            </div>
+          </div>
+          <div id="comp-market-kpis" class="market-kpi-row"></div>
+          <div id="comp-interim-strip" class="interim-strip" hidden></div>
+          <div class="market-grid">
+            <div class="kline-box">
+              <div class="kline-head">
+                <strong>近 90 日收盘走势与 MA20</strong>
+                <span class="muted" id="kline-tech-summary"></span>
+              </div>
+              <canvas id="kline-canvas" height="210"></canvas>
+            </div>
+            <div class="ann-box">
+              <div class="kline-head"><strong>最新定期报告与公告</strong></div>
+              <div id="comp-announcements" class="ann-list"><p class="muted">加载中...</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="comp-diff-card" class="card" hidden>
+          <div class="card-head">
+            <h2>本期 vs 上期关键变化</h2>
+            <span id="comp-stance-badge" class="badge badge-teal"></span>
+          </div>
+          <p id="comp-diff-summary" class="lead-note"></p>
+          <div class="table-wrap" id="comp-diff-table"></div>
+        </div>
+
+        <div class="card" id="comp-fundamentals-card">
+          <h2>基本面拆解</h2>
+          <div class="mini-kpi-grid" id="comp-fund-kpis"></div>
+          <h3 class="sub-h">历年核心财务数据（亿元）</h3>
+          <div class="table-wrap" id="comp-history-table"></div>
+          <h3 class="sub-h">杜邦 ROE 拆解</h3>
+          <div class="table-wrap" id="comp-dupont-table"></div>
+          <div class="thesis-3col" id="comp-thesis-3col"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>DCF 估值试算（5 年 FCFF · 实时联动）</h2>
+            <div class="dcf-hero-box">
+              <div class="dhb-label">测算合理价值</div>
+              <div class="dhb-price" id="sim-price">—</div>
+              <div class="dhb-sub" id="sim-upside">—</div>
+            </div>
+          </div>
+          <div class="dcf-controls">
+            <label class="slider-item">
+              <div class="si-top"><span>Y1 营收增速</span><strong id="lbl-g1">25.0%</strong></div>
+              <input id="sl-g1" type="range" min="-0.10" max="0.80" step="0.01">
+            </label>
+            <label class="slider-item">
+              <div class="si-top"><span>目标 EBIT 利润率</span><strong id="lbl-ebit">26.0%</strong></div>
+              <input id="sl-ebit" type="range" min="0.05" max="0.65" step="0.005">
+            </label>
+            <label class="slider-item">
+              <div class="si-top"><span>WACC 折现率</span><strong id="lbl-wacc">9.50%</strong></div>
+              <input id="sl-wacc" type="range" min="0.05" max="0.18" step="0.0025">
+            </label>
+            <label class="slider-item">
+              <div class="si-top"><span>永续增长率 g</span><strong id="lbl-gterm">2.50%</strong></div>
+              <input id="sl-gterm" type="range" min="0.005" max="0.045" step="0.0025">
+            </label>
+            <label class="slider-item">
+              <div class="si-top"><span>退出 EV/EBITDA 倍数</span><strong id="lbl-exit">16.0x</strong></div>
+              <input id="sl-exit" type="range" min="6" max="35" step="0.5">
+            </label>
+            <div class="slider-actions">
+              <span class="muted">拖动任意滑块即刻重算 5 年 FCFF 与 5×5 敏感性矩阵</span>
+            </div>
+          </div>
+          <h3 class="sub-h">WACC × 永续增长率敏感性矩阵（元/股）</h3>
+          <div class="table-wrap" id="sim-sensitivity-wrap"></div>
+        </div>
+
+        <div class="card" id="comp-charts-card">
+          <h2>财务与估值图表</h2>
+          <div class="charts-grid" id="comp-charts-grid"></div>
+        </div>
+
+        <div class="two-col">
+          <div class="card">
+            <div class="card-head"><h2>同行业可比估值（5 家）</h2></div>
+            <div class="table-wrap" id="comp-comps-table"></div>
+          </div>
+          <div class="card">
+            <h2>财务排雷与关键假设</h2>
+            <div id="comp-redflags-list" class="flag-stack"></div>
+            <h3 class="sub-h">下期跟踪假设</h3>
+            <div class="table-wrap" id="comp-ledger-table"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: Quality Control & Review -->
+      <section id="view-governance" class="view-section" hidden>
+        <div class="page-header">
+          <div><h1>质控与复盘</h1></div>
+          <div class="header-actions">
+            <div class="pill-group">
+              <button class="ver-pill active" data-gov-tab="audit">质控与任务记录</button>
+              <button class="ver-pill" data-gov-tab="evo">假设复盘与规则版本</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="gov-pane-audit">
+          <div class="card">
+            <h2>任务记录</h2>
+            <div class="table-wrap" id="wf-runs-table"></div>
+          </div>
+          <div id="wf-detail-card" class="card" hidden>
+            <div class="card-head"><h2 id="wf-detail-title">任务详情</h2></div>
+            <div class="stepper" id="wf-stepper"></div>
+            <h3 class="sub-h">6 项自动核验</h3>
+            <div class="gates-grid" id="wf-gates-grid"></div>
+            <h3 class="sub-h">执行日志</h3>
+            <div class="table-wrap" id="wf-trace-table"></div>
+          </div>
+        </div>
+
+        <div id="gov-pane-evo" hidden>
+          <div class="card compact-card">
+            <div class="card-head" style="margin-bottom:0;">
+              <h3>排雷规则版本管理</h3>
+              <div class="header-actions">
+                <button id="btn-evo-adopt" class="btn btn-primary pm-only">批准升级 v0.2.0</button>
+                <button id="btn-evo-rollback" class="btn btn-danger pm-only">回滚至 v0.1.0</button>
+              </div>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card">
+              <h2>当前版本与规则变化</h2>
+              <div id="evo-release-box"></div>
+              <h3 class="sub-h">参数变更</h3>
+              <div class="table-wrap" id="evo-diff-table"></div>
+            </div>
+            <div class="card">
+              <h2>测试集对比</h2>
+              <div class="table-wrap" id="evo-eval-table"></div>
+              <p id="evo-eval-summary" class="lead-note"></p>
+            </div>
+          </div>
+          <div class="card">
+            <h2>预测偏差归因复盘</h2>
+            <div id="evo-postmortems"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: Inline Report Preview -->
+  <div id="preview-backdrop" class="modal-backdrop" hidden>
+    <div class="modal preview-modal">
+      <div class="modal-head">
+        <h2 id="preview-title">研报在线预览</h2>
+        <div class="header-actions">
+          <a id="preview-pdf-link" class="btn btn-primary btn-xs" href="#" download>下载 4 页 PDF</a>
+          <button id="btn-close-preview" class="btn btn-outline btn-xs">关闭</button>
+        </div>
+      </div>
+      <iframe id="preview-frame" class="preview-frame" title="研报预览"></iframe>
+    </div>
+  </div>
+</body>
+</html>

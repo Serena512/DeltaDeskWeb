@@ -1,0 +1,85 @@
+{
+  "artifacts": {
+    "chart_financial_trend": {
+      "file": "financial_trend.png",
+      "sha256": "d9726b3a6fd35150dcd1ee21fc1d45823e6c85a0e8188178dce8d50ab525863d",
+      "size_bytes": 54589
+    },
+    "chart_margin_cash_quality": {
+      "file": "margin_cash_quality.png",
+      "sha256": "8c135f68825ed23de0013ee43864dcda0cb63e2989b12faa420308e4e622e654",
+      "size_bytes": 67250
+    },
+    "chart_peer_comps": {
+      "file": "peer_comps.png",
+      "sha256": "bea0fc3d9fb4771d3c9a61a810658f0f965034e4c11f6618a88290ef0d521804",
+      "size_bytes": 50254
+    },
+    "chart_valuation_football_field": {
+      "file": "valuation_football_field.png",
+      "sha256": "e29076dc3dc360ddd3e9c56b3c8e2929ebe8cf235f38b9c494dc7ffaf9a35f6f",
+      "size_bytes": 67925
+    },
+    "excel": {
+      "file": "300308.SZ_v2_valuation_model.xlsx",
+      "sha256": "60abb4163825ecb5fe4f2541350814fbe94b8eda322ef1964571340d5978a62b",
+      "size_bytes": 15663
+    },
+    "html": {
+      "file": "300308.SZ_v2_report.html",
+      "sha256": "54c4959b827310466bacbcf6ee37f92a3cc566f6f64f7071e50106fbfee3fe7b",
+      "size_bytes": 31115
+    },
+    "pdf": {
+      "file": "300308.SZ_v2_report.pdf",
+      "sha256": "f0d123b7293176c4e34510b7da0384f395f5de525d90087280daa1dbcdc67e52",
+      "size_bytes": 816476
+    },
+    "pptx": {
+      "file": "300308.SZ_v2_roadshow_deck.pptx",
+      "sha256": "2eb98c962b7510ee6577d35b5e7c9db43a9f276b969659d3a9cc87ab8e4d1f37",
+      "size_bytes": 288980
+    },
+    "tex": {
+      "file": "300308.SZ_v2_report.tex",
+      "sha256": "70a78e6e3081af5542fca693ea10f78e963a48849500f5226a83c1c4da376c3b",
+      "size_bytes": 797
+    }
+  },
+  "company_name": "中际旭创",
+  "filing_period": "FY2025",
+  "gates": [
+    {
+      "detail": "Verified raw snapshot FY2025_annual (SHA-256 33d858868d05...)",
+      "gate": "provenance",
+      "status": "PASS"
+    },
+    {
+      "detail": "Verified 167 live formulas across 6 tabs with 0 Excel errors.",
+      "gate": "excel_formulas",
+      "status": "PASS"
+    },
+    {
+      "detail": "Zero-tolerance cross-format reconciliation passed across JSON, Excel, PPTX, and HTML.",
+      "gate": "numeric_reconciliation",
+      "status": "PASS"
+    },
+    {
+      "detail": "Valid readable PDF (4 pages, 816,476 bytes).",
+      "gate": "pdf_valid",
+      "status": "PASS"
+    },
+    {
+      "detail": "All 3 independent Critic roles passed with 0 BLOCKERs.",
+      "gate": "critic_coverage",
+      "status": "PASS"
+    }
+  ],
+  "generated_at": "2026-12-09T02:14:40+00:00",
+  "pdf_summary_schema": 1,
+  "release_version": "0.1.0",
+  "snapshot_id": "FY2025_annual",
+  "snapshot_sha256": "33d858868d05c430625f9adb3087f4fc0e36697e4dd27a2cd4040be8d7fd4c32",
+  "ticker": "300308.SZ",
+  "version": "v2"
+}
