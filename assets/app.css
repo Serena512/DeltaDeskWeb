@@ -260,6 +260,16 @@ body[data-role="pm"] .kpi-card { border-top-color: #d97706; }
 @media (max-width: 1020px) {
   .pm-stress-summary, .ic-brief-grid { grid-template-columns: 1fr; }
 }
+.live-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  background: #10b981; margin-right: 6px; vertical-align: middle;
+  animation: dd-pulse 1.6s infinite ease-in-out;
+}
+.live-dot.paused { background: #94a3b8; animation: none; }
+@keyframes dd-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.78); }
+}
 
 /* App Shell */
 .app-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }

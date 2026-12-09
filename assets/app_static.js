@@ -18,7 +18,25 @@ const state = {
   pmStressScenario: "base",
   pmWeights: {},
   pmShowAnalystDetail: false,
+  currentView: "overview",
+  autoRefresh: true,
+  refreshBusy: false,
 };
+
+function fmtBjTime(d = new Date()) {
+  try { return d.toLocaleTimeString("zh-CN", { hour12: false, timeZone: "Asia/Shanghai" }); }
+  catch (_) { return d.toTimeString().slice(0, 8); }
+}
+
+function updateAutoRefreshButtons() {
+  const html = state.autoRefresh
+    ? `<span class="live-dot"></span>自动刷新：开 (5s)`
+    : `<span class="live-dot paused"></span>自动刷新：关`;
+  ["btn-toggle-autorefresh-sec", "btn-toggle-autorefresh-mkt"].forEach(id => {
+    const el = $(id);
+    if (el) el.innerHTML = html;
+  });
+}
 
 function toast(msg, isError = false) {
   const el = $("toast-bar");
@@ -366,6 +384,7 @@ async function bootData() {
 }
 
 function switchView(viewName) {
+  state.currentView = viewName;
   document.querySelectorAll(".view-section").forEach(sec => { sec.hidden = sec.id !== `view-${viewName}`; });
   document.querySelectorAll(".nav-item").forEach(btn => { btn.classList.toggle("active", btn.dataset.view === viewName); });
   if (viewName === "overview") renderOverview();
@@ -655,15 +674,40 @@ async function computeLiveBasketSectors() {
   return secs;
 }
 
-async function loadSectorsLive() {
-  $("sector-mode-badge").textContent = "拉取实时行情...";
+async function fetchLiveFastNews() {
+  try {
+    const js = await fetchJsonp("https://np-weblist.eastmoney.com/comm/web/getFastNewsList?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=8&req_trace=1", "callback", 4500);
+    const items = js?.data?.fastNewsList || [];
+    if (!items.length) return null;
+    return items.map(it => {
+      const title = it.title || it.digest || "";
+      const sent = /大涨|涨停|超预期|突破|利好|增长|上调|获批|中标/.test(title) ? "利好" : (/大跌|跌停|下滑|减持|风险|预警|立案/.test(title) ? "关注" : "中性");
+      return {
+        sector: "实时快讯",
+        sentiment: sent,
+        published_at: String(it.showTime || "").slice(5, 16) || fmtBjTime(),
+        title,
+        source: "东方财富 7×24 实时快讯",
+        url: it.code ? `https://finance.eastmoney.com/a/${it.code}.html` : "https://kuaixun.eastmoney.com/",
+      };
+    });
+  } catch (_) { return null; }
+}
+
+async function loadSectorsLive(silent = false) {
+  if (!silent) $("sector-mode-badge").textContent = "拉取实时行情...";
   const payload = state.sectorsPayload;
   try {
     const idxCodes = ["sh000001", "sz399001", "sz399006", "sh000300", "sh000688"];
-    const [qqIdxRes, brdRes] = await Promise.allSettled([
+    const [qqIdxRes, brdRes, newsRes] = await Promise.allSettled([
       fetchTencentQuotes(idxCodes),
-      fetchJsonp("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=16&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f12,f14,f3,f6,f62,f104,f105,f128,f140,f136", "cb", 3500),
+      fetchJsonp("https://push2.eastmoney.com/api/qt/clist/get?pn=1&pz=16&po=1&np=1&fltt=2&invt=2&fid=f3&fs=m:90+t:2+f:!50&fields=f12,f14,f3,f6,f62,f104,f105,f128,f140,f136", "cb", 3000),
+      fetchLiveFastNews(),
     ]);
+    if (newsRes.status === "fulfilled" && newsRes.value?.length) {
+      payload.news = newsRes.value;
+      payload.news_source = "东方财富 7×24 实时快讯（浏览器直连）";
+    }
     if (qqIdxRes.status === "fulfilled" && qqIdxRes.value) {
       const idxList = idxCodes.map(c => qqIdxRes.value[c]).filter(Boolean).map(q => ({
         code: q.code, name: q.name, price: q.close_price, change_pct: q.change_pct, amount_yi: q.amount_yi,
@@ -723,7 +767,7 @@ function renderSectors() {
   const data = state.sectorsPayload;
   if (!data) return;
   const isLive = data.mode === "live";
-  $("sector-mode-badge").textContent = `${isLive ? "实时行情" : "参考快照"} · ${(data.updated_at || "").slice(11, 19)} UTC`;
+  $("sector-mode-badge").innerHTML = `${isLive ? '<span class="live-dot"></span>实时行情' : "参考快照"} · 北京时间 ${fmtBjTime()}`;
   $("sector-mode-badge").className = `badge badge-${isLive ? "teal" : "amber"}`;
   $("sector-indices-strip").innerHTML = (data.indices || []).map(idx => {
     const cls = idx.change_pct > 0 ? "chg-up" : (idx.change_pct < 0 ? "chg-down" : "chg-flat");
@@ -811,7 +855,9 @@ async function loadCompanyMarketLive(ticker, force = false) {
 function renderMarketPanel(mkt) {
   const q = mkt.quote || {}, t = mkt.technicals || {};
   const chgCls = (q.change_pct || 0) > 0 ? "chg-up" : ((q.change_pct || 0) < 0 ? "chg-down" : "chg-flat");
-  $("mkt-updated-at").textContent = q.industry_name ? `行业：${q.industry_name} · 更新于 ${(mkt.retrieved_at || "").slice(11, 19)} UTC` : `更新于 ${(mkt.retrieved_at || "").slice(11, 19)} UTC`;
+  $("mkt-updated-at").innerHTML = q.close_price != null
+    ? `<span class="live-dot${state.autoRefresh ? "" : " paused"}"></span>${q.industry_name ? `行业：${q.industry_name} · ` : ""}腾讯财经实时 · 北京时间 ${fmtBjTime()}`
+    : `更新于 北京时间 ${fmtBjTime()}`;
   $("comp-market-kpis").innerHTML = `
     <div class="mk-tile"><div class="t-lbl">实时股价 / 涨跌</div><div class="t-val ${chgCls}">${q.close_price != null ? "¥" + fmtNum(q.close_price) : "—"}</div><div class="t-sub ${chgCls}">${q.change_pct != null ? fmtSignedPctPoint(q.change_pct) : "—"}</div></div>
     <div class="mk-tile"><div class="t-lbl">总市值 / 流通市值</div><div class="t-val">${q.market_cap_yi != null ? fmtNum(q.market_cap_yi, 1) + " 亿" : "—"}</div><div class="t-sub">流通 ${q.float_cap_yi != null ? fmtNum(q.float_cap_yi, 1) + " 亿" : "—"}</div></div>
@@ -1068,7 +1114,38 @@ $("btn-logout").addEventListener("click", () => {
 $("sidebar-quick-form").addEventListener("submit", e => { e.preventDefault(); quickAnalyzeTicker($("sidebar-quick-ticker").value); $("sidebar-quick-ticker").value = ""; });
 $("overview-quick-form").addEventListener("submit", e => { e.preventDefault(); quickAnalyzeTicker($("overview-quick-ticker").value); $("overview-quick-ticker").value = ""; });
 $("btn-pm-goto-evo").addEventListener("click", () => { state.govSubTab = "evo"; switchView("governance"); });
-$("btn-refresh-sectors-live").addEventListener("click", loadSectorsLive);
+$("btn-refresh-sectors-live").addEventListener("click", () => loadSectorsLive(false));
+["btn-toggle-autorefresh-sec", "btn-toggle-autorefresh-mkt"].forEach(id => {
+  $(id)?.addEventListener("click", () => {
+    state.autoRefresh = !state.autoRefresh;
+    updateAutoRefreshButtons();
+    toast(state.autoRefresh ? "已开启 5 秒实时行情自动刷新" : "已暂停自动刷新");
+  });
+});
+
+setInterval(async () => {
+  if (!state.autoRefresh || document.hidden || state.refreshBusy || !state.role) return;
+  state.refreshBusy = true;
+  try {
+    if (state.currentView === "sectors") {
+      await loadSectorsLive(true);
+    } else if (state.currentView === "company" && state.activeTicker) {
+      const qqCode = tickerToQqCode(state.activeTicker);
+      const qMap = await fetchTencentQuotes([qqCode]);
+      const q = qMap?.[qqCode];
+      if (q && q.close_price != null) {
+        const cur = state.marketCache[state.activeTicker] || { quote: {}, technicals: { available: false, recent_klines: [] }, announcements: [] };
+        cur.quote = { ...(cur.quote || {}), ...q };
+        const bars = cur.technicals?.recent_klines;
+        if (bars && bars.length) bars[bars.length - 1].close = q.close_price;
+        state.marketCache[state.activeTicker] = cur;
+        renderMarketPanel(cur);
+      }
+    }
+  } catch (_) {}
+  finally { state.refreshBusy = false; }
+}, 5000);
+updateAutoRefreshButtons();
 $("sector-search").addEventListener("input", e => renderSectorTable(e.target.value.trim()));
 $("btn-load-market").addEventListener("click", () => loadCompanyMarketLive(state.activeTicker, true));
 $("comp-ticker-select").addEventListener("change", e => openCompany(e.target.value));

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DeltaDesk AI — A 股投研工作台</title>
-  <link rel="stylesheet" href="assets/app.css?v=4">
-  <script src="assets/app_static.js?v=4" defer></script>
+  <link rel="stylesheet" href="assets/app.css?v=5">
+  <script src="assets/app_static.js?v=5" defer></script>
 </head>
 <body class="login-body" id="root-body">
   <!-- LOGIN ENTRY SCREEN (2-Button Role Entry) -->
@@ -168,6 +168,7 @@
           <div><h1>板块行情与行业快讯</h1></div>
           <div class="header-actions">
             <span id="sector-mode-badge" class="badge badge-slate">加载中</span>
+            <button id="btn-toggle-autorefresh-sec" class="btn btn-outline btn-xs" type="button"><span class="live-dot"></span>自动刷新：开 (5s)</button>
             <button id="btn-refresh-sectors-live" class="btn btn-primary">刷新行情</button>
           </div>
         </div>
@@ -227,6 +228,7 @@
             <h2>实时行情、技术指标与最新公告</h2>
             <div class="header-actions">
               <span class="muted" id="mkt-updated-at">正在加载实时行情...</span>
+              <button id="btn-toggle-autorefresh-mkt" class="btn btn-outline btn-xs" type="button"><span class="live-dot"></span>自动刷新：开 (5s)</button>
               <button id="btn-load-market" class="btn btn-outline btn-xs">刷新实时行情</button>
             </div>
           </div>
